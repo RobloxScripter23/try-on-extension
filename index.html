@@ -3,103 +3,360 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Polli Try-On — Try It On Before You Buy</title>
+  <title>Polli Try-On — Virtual Fitting Room</title>
   <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
   <style>
-    :root { --bg: #0f0f1a; --panel: #1a1a2e; --border: #2e2e4d; --text: #f1f5f9; --muted: #94a3b8; --accent: #a78bfa; }
+    :root {
+      --bg: #0c0a16;
+      --panel: #151226;
+      --panel-2: #1d1933;
+      --border: #2e294e;
+      --text: #f3f4f6;
+      --muted: #a1a1aa;
+      --accent: #a78bfa;
+      --pink: #f472b6;
+      --ok: #34d399;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); min-width: 360px; }
-    header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    header h1 { margin: 0; font-size: 1.2rem; }
-    header p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
-    main { max-width: 780px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    label { font-size: 0.85rem; color: var(--muted); }
-    input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.95rem; }
-    button { background: var(--accent); color: #1e1b4b; border: none; border-radius: 8px; padding: 12px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .result img { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; }
-    .status { font-size: 0.85rem; color: var(--muted); }
-    footer { text-align: center; padding: 12px 20px 20px; color: var(--muted); font-size: 0.8rem; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #2e1065 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      min-width: 360px;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: rgba(12, 10, 22, 0.88);
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 1.15rem;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+    main {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .banner {
+      display: none;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.86rem;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card h2 { margin: 0; font-size: 0.92rem; color: var(--accent); }
+    .preview {
+      height: 250px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      padding: 8px;
+    }
+    .preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+    label { font-size: 0.78rem; color: var(--muted); }
+    input[type="url"], input[type="text"], input[type="file"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 760px) { .controls { grid-template-columns: 1fr; } }
+    button {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.sec {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .status { font-size: 0.86rem; color: var(--muted); }
+    .status.error { color: #fca5a5; }
+    .pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      color: var(--ok);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    footer {
+      text-align: center;
+      padding: 12px 24px 20px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      border-top: 1px solid var(--border);
+    }
     footer img { height: 26px; margin-top: 6px; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>Polli Try-On</h1>
-      <p>Browser extension &amp; virtual fitting room powered by Pollinations</p>
+    <div class="brand">
+      <div class="logo">T</div>
+      <div>
+        <h1>Polli Try-On</h1>
+        <p>Browser extension &amp; virtual fitting room powered by Pollinations</p>
+      </div>
     </div>
-    <polli-connect id="connect"></polli-connect>
+    <polli-connect id="connect" budget="5" expiry="7" label="Sign in with Pollinations"></polli-connect>
   </header>
+
   <main>
-    <div class="card">
-      <label for="personUrl">Your photo URL (public HTTPS image)</label>
-      <input id="personUrl" type="url" placeholder="https://example.com/your-photo.jpg" />
-      <label for="itemUrl">Item / clothing photo URL</label>
-      <input id="itemUrl" type="url" placeholder="https://example.com/jacket.jpg" />
-      <label for="prompt">Style note (optional)</label>
-      <input id="prompt" type="text" value="Realistic photo of the person wearing this clothing item naturally, matching lighting and fit" />
-      <label for="model">Image editing model</label>
-      <select id="model">
-        <option value="google/gemini-2.5-flash-image">google/gemini-2.5-flash-image</option>
-        <option value="black-forest-labs/flux.1-kontext-pro">black-forest-labs/flux.1-kontext-pro</option>
-      </select>
-      <button id="tryBtn">Generate Try-On</button>
-      <div id="status" class="status">Sign in with Pollinations above to generate try-ons from your own balance / quest credit.</div>
+    <div id="popupBanner" class="banner">
+      <span>Opened in extension popup — sign-in works best in a full browser tab.</span>
+      <button id="openTabBtn" type="button">Open Full Fitting Room</button>
     </div>
-    <div id="result" class="card result" style="display:none;">
-      <strong>Result</strong>
-      <img id="resultImg" alt="Virtual try-on result" />
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Your Photo</h2>
+        <div class="preview" id="personPreview">Upload a photo or paste a URL below</div>
+        <label for="personFile">Upload local photo (uses media.pollinations.ai)</label>
+        <input id="personFile" type="file" accept="image/*" />
+        <label for="personUrl">Or paste public HTTPS photo URL</label>
+        <input id="personUrl" type="url" placeholder="https://example.com/you.jpg" />
+      </div>
+
+      <div class="card">
+        <h2>2. Clothing / Item</h2>
+        <div class="preview" id="itemPreview">Right-click any product photo in the extension, or paste a URL</div>
+        <label for="itemFile">Upload item photo</label>
+        <input id="itemFile" type="file" accept="image/*" />
+        <label for="itemUrl">Or paste product image URL</label>
+        <input id="itemUrl" type="url" placeholder="https://example.com/jacket.jpg" />
+      </div>
+
+      <div class="card">
+        <h2>3. Try-On Result <span class="pill">Quest credit</span></h2>
+        <div class="preview" id="resultPreview">Your generated try-on will appear here</div>
+        <a id="downloadBtn" style="display:none;text-align:center;text-decoration:none;" download="polli-try-on.jpg">
+          <button type="button" class="sec" style="width:100%;">Download Result</button>
+        </a>
+        <div id="status" class="status">Sign in above, add an item image, and press <strong>Generate Try-On</strong>.</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div>
+        <label for="prompt">Styling instructions</label>
+        <input id="prompt" type="text" value="Realistic photo of the person from the first image naturally wearing the clothing item from the second image, matching lighting, pose, and fabric folds" />
+      </div>
+      <div>
+        <label for="model">Image editing model</label>
+        <select id="model">
+          <option value="black-forest-labs/flux.1-kontext-pro">FLUX.1 Kontext Pro (quest credit)</option>
+          <option value="black-forest-labs/flux.2-flex">FLUX.2 Flex (quest credit)</option>
+          <option value="microsoft/mai-image-2.7-flash">MAI Image 2.7 Flash (quest credit)</option>
+          <option value="google/gemini-2.5-flash-image">Gemini 2.5 Flash Image (paid credit)</option>
+        </select>
+      </div>
+      <button id="tryBtn">Generate Try-On</button>
     </div>
   </main>
+
   <footer>
-    Load this repo as an unpacked Chrome/Edge extension, or use this page directly.<br />
+    Load this repository as an unpacked Chrome/Edge extension (right-click &rarr; Try on with Polli Try-On, or hover any product image).<br />
     <a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener">
       <img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" />
     </a>
   </footer>
+
   <script>
-    const params = new URLSearchParams(location.search);
-    const itemEl = document.getElementById("itemUrl");
-    const personEl = document.getElementById("personUrl");
+    const connectEl = document.getElementById("connect");
+    const personFile = document.getElementById("personFile");
+    const personUrl = document.getElementById("personUrl");
+    const personPreview = document.getElementById("personPreview");
+    const itemFile = document.getElementById("itemFile");
+    const itemUrl = document.getElementById("itemUrl");
+    const itemPreview = document.getElementById("itemPreview");
+    const resultPreview = document.getElementById("resultPreview");
+    const downloadBtn = document.getElementById("downloadBtn");
     const promptEl = document.getElementById("prompt");
     const modelEl = document.getElementById("model");
-    const connectEl = document.getElementById("connect");
     const tryBtn = document.getElementById("tryBtn");
     const statusEl = document.getElementById("status");
-    const resultEl = document.getElementById("result");
-    const resultImg = document.getElementById("resultImg");
 
-    if (params.get("item")) itemEl.value = params.get("item");
+    if (location.protocol === "chrome-extension:") {
+      const banner = document.getElementById("popupBanner");
+      banner.style.display = "flex";
+      document.getElementById("openTabBtn").addEventListener("click", () => {
+        window.open("https://robloxscripter23.github.io/try-on-extension/", "_blank", "noopener");
+      });
+    }
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = "status" + (isError ? " error" : "");
+    }
+
+    function showPreview(container, src, alt) {
+      container.textContent = "";
+      if (!src) {
+        container.textContent = alt;
+        return;
+      }
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = alt;
+      img.addEventListener("error", () => {
+        container.textContent = "Preview unavailable (image may block hotlinking)";
+      });
+      container.appendChild(img);
+    }
+
+    function getApiKey() {
+      return connectEl && connectEl.apiKey ? connectEl.apiKey : "";
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("item")) {
+      itemUrl.value = params.get("item");
+      showPreview(itemPreview, itemUrl.value, "Product item");
+    }
+
+    personUrl.addEventListener("input", () => showPreview(personPreview, personUrl.value.trim(), "Your photo"));
+    itemUrl.addEventListener("input", () => showPreview(itemPreview, itemUrl.value.trim(), "Product item"));
+
+    personFile.addEventListener("change", () => {
+      const f = personFile.files?.[0];
+      if (f) showPreview(personPreview, URL.createObjectURL(f), "Your photo");
+    });
+    itemFile.addEventListener("change", () => {
+      const f = itemFile.files?.[0];
+      if (f) showPreview(itemPreview, URL.createObjectURL(f), "Product item");
+    });
+
+    async function uploadIfFile(key, file) {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("https://media.pollinations.ai/upload", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + key },
+        body: form
+      });
+      if (!res.ok) throw new Error(`Upload failed (HTTP ${res.status}): ${(await res.text()).slice(0, 160)}`);
+      const data = await res.json();
+      if (!data.url) throw new Error("Upload returned no URL.");
+      return data.url;
+    }
 
     tryBtn.addEventListener("click", async () => {
-      const key = connectEl && connectEl.apiKey ? connectEl.apiKey : "";
-      if (!key) {
-        statusEl.textContent = "Please sign in with Pollinations first.";
-        return;
+      const key = getApiKey();
+      if (!key) return setStatus("Please sign in with Pollinations first.", true);
+
+      const pFile = personFile.files?.[0];
+      const iFile = itemFile.files?.[0];
+      let pSrc = personUrl.value.trim();
+      let iSrc = itemUrl.value.trim();
+
+      if (!pFile && !pSrc && !iFile && !iSrc) {
+        return setStatus("Upload or paste at least an item photo (and optionally your own photo).", true);
       }
-      const p = personEl.value.trim();
-      const item = itemEl.value.trim();
-      if (!item) {
-        statusEl.textContent = "Please enter an item image URL.";
-        return;
-      }
+
       tryBtn.disabled = true;
-      statusEl.textContent = "Generating virtual try-on...";
       try {
-        const images = [p, item].filter(Boolean).join(",");
-        const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(promptEl.value.trim()) +
-          "?model=" + encodeURIComponent(modelEl.value) +
-          "&image=" + encodeURIComponent(images);
-        const res = await fetch(url, { headers: { Authorization: "Bearer " + key } });
-        if (!res.ok) throw new Error(res.status + " " + (await res.text()).slice(0, 200));
+        if (pFile) {
+          setStatus("Uploading your photo to media.pollinations.ai...");
+          pSrc = await uploadIfFile(key, pFile);
+          personUrl.value = pSrc;
+        }
+        if (iFile) {
+          setStatus("Uploading item photo to media.pollinations.ai...");
+          iSrc = await uploadIfFile(key, iFile);
+          itemUrl.value = iSrc;
+        }
+
+        const refs = [pSrc, iSrc].filter(Boolean);
+        setStatus(`Generating try-on with ${modelEl.value}...`);
+
+        const promptText = pSrc && iSrc
+          ? promptEl.value.trim()
+          : `Realistic studio fashion photo showing a person naturally wearing this clothing item: ${promptEl.value.trim()}`;
+
+        const endpoint = `https://gen.pollinations.ai/image/${encodeURIComponent(promptText)}?model=${encodeURIComponent(modelEl.value)}&image=${encodeURIComponent(refs.join(","))}`;
+        const res = await fetch(endpoint, { headers: { "Authorization": "Bearer " + key } });
+        if (!res.ok) throw new Error(`Image API HTTP ${res.status}: ${(await res.text()).slice(0, 220)}`);
+
         const blob = await res.blob();
-        resultImg.src = URL.createObjectURL(blob);
-        resultEl.style.display = "flex";
-        statusEl.textContent = "Done!";
+        const outUrl = URL.createObjectURL(blob);
+        showPreview(resultPreview, outUrl, "Virtual try-on result");
+        downloadBtn.href = outUrl;
+        downloadBtn.style.display = "block";
+        setStatus("Done! You can download your try-on or adjust the styling note.");
       } catch (err) {
-        statusEl.textContent = "Error: " + err.message;
+        setStatus("Error: " + err.message, true);
       } finally {
         tryBtn.disabled = false;
       }

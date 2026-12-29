@@ -1,13 +1,22 @@
-# Polli Try-On
+# Polli Try-On — Virtual Fitting Room
 
-A browser extension (Manifest V3) and web app for virtually trying on clothes and accessories before you buy, powered by Pollinations image editing and Pollinations Pay (`<polli-connect>`).
+A Chrome/Edge Manifest V3 browser extension and web app that lets online shoppers try on clothes and accessories before buying — powered by Pollinations image editing and `media.pollinations.ai`.
 
 Built for Pollinations Quest [#23943](https://github.com/pollinations/pollinations/issues/23943).
 
 [![Made with pollinations.ai](https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg)](https://pollinations.ai/?ref=badge)
 
+## Live Demo
+https://robloxscripter23.github.io/try-on-extension/
+
+## Features
+- **Hover button & Context Menu**: Hover over any product photo to click **Try On**, or right-click any image → **Try on with Polli Try-On**.
+- **Local photo upload**: Upload your own selfie directly to `media.pollinations.ai` using your signed-in key — no external image hosts needed.
+- **Quest-credit default model**: Defaults to `black-forest-labs/flux.1-kontext-pro` (`paid_only: false`). Also includes `black-forest-labs/flux.2-flex` and `microsoft/mai-image-2.7-flash` (quest credit), plus optional `google/gemini-2.5-flash-image` (paid credit).
+- **Pollinations Pay (`<polli-connect>`)**: Users sign in and pay from their own balance.
+
 ## Install as Browser Extension
-1. Open `chrome://extensions` (or `edge://extensions`).
+1. Open `chrome://extensions` or `edge://extensions`.
 2. Enable **Developer mode**.
 3. Click **Load unpacked** and select this folder.
-4. Hover over any product photo on a shopping site and click **Try On**.
+4. On any shopping site, hover a product image and click **Try On** (or right-click → **Try on with Polli Try-On**).
