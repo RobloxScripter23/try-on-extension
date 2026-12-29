@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polli Try-On — Try It On Before You Buy</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
+  <style>
+    :root { --bg: #0f0f1a; --panel: #1a1a2e; --border: #2e2e4d; --text: #f1f5f9; --muted: #94a3b8; --accent: #a78bfa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); min-width: 360px; }
+    header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    main { max-width: 780px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    label { font-size: 0.85rem; color: var(--muted); }
+    input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.95rem; }
+    button { background: var(--accent); color: #1e1b4b; border: none; border-radius: 8px; padding: 12px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .result img { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; }
+    .status { font-size: 0.85rem; color: var(--muted); }
+    footer { text-align: center; padding: 12px 20px 20px; color: var(--muted); font-size: 0.8rem; }
+    footer img { height: 26px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Polli Try-On</h1>
+      <p>Browser extension &amp; virtual fitting room powered by Pollinations</p>
+    </div>
+    <polli-connect id="connect"></polli-connect>
+  </header>
+  <main>
+    <div class="card">
+      <label for="personUrl">Your photo URL (public HTTPS image)</label>
+      <input id="personUrl" type="url" placeholder="https://example.com/your-photo.jpg" />
+      <label for="itemUrl">Item / clothing photo URL</label>
+      <input id="itemUrl" type="url" placeholder="https://example.com/jacket.jpg" />
+      <label for="prompt">Style note (optional)</label>
+      <input id="prompt" type="text" value="Realistic photo of the person wearing this clothing item naturally, matching lighting and fit" />
+      <label for="model">Image editing model</label>
+      <select id="model">
+        <option value="google/gemini-2.5-flash-image">google/gemini-2.5-flash-image</option>
+        <option value="black-forest-labs/flux.1-kontext-pro">black-forest-labs/flux.1-kontext-pro</option>
+      </select>
+      <button id="tryBtn">Generate Try-On</button>
+      <div id="status" class="status">Sign in with Pollinations above to generate try-ons from your own balance / quest credit.</div>
+    </div>
+    <div id="result" class="card result" style="display:none;">
+      <strong>Result</strong>
+      <img id="resultImg" alt="Virtual try-on result" />
+    </div>
+  </main>
+  <footer>
+    Load this repo as an unpacked Chrome/Edge extension, or use this page directly.<br />
+    <a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener">
+      <img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" />
+    </a>
+  </footer>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const itemEl = document.getElementById("itemUrl");
+    const personEl = document.getElementById("personUrl");
+    const promptEl = document.getElementById("prompt");
+    const modelEl = document.getElementById("model");
+    const connectEl = document.getElementById("connect");
+    const tryBtn = document.getElementById("tryBtn");
+    const statusEl = document.getElementById("status");
+    const resultEl = document.getElementById("result");
+    const resultImg = document.getElementById("resultImg");
+
+    if (params.get("item")) itemEl.value = params.get("item");
+
+    tryBtn.addEventListener("click", async () => {
+      const key = connectEl && connectEl.apiKey ? connectEl.apiKey : "";
+      if (!key) {
+        statusEl.textContent = "Please sign in with Pollinations first.";
+        return;
+      }
+      const p = personEl.value.trim();
+      const item = itemEl.value.trim();
+      if (!item) {
+        statusEl.textContent = "Please enter an item image URL.";
+        return;
+      }
+      tryBtn.disabled = true;
+      statusEl.textContent = "Generating virtual try-on...";
+      try {
+        const images = [p, item].filter(Boolean).join(",");
+        const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(promptEl.value.trim()) +
+          "?model=" + encodeURIComponent(modelEl.value) +
+          "&image=" + encodeURIComponent(images);
+        const res = await fetch(url, { headers: { Authorization: "Bearer " + key } });
+        if (!res.ok) throw new Error(res.status + " " + (await res.text()).slice(0, 200));
+        const blob = await res.blob();
+        resultImg.src = URL.createObjectURL(blob);
+        resultEl.style.display = "flex";
+        statusEl.textContent = "Done!";
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      } finally {
+        tryBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

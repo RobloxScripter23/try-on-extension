@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Polli Try-On — Virtual Fitting Room",
+  "version": "1.0.0",
+  "description": "Try clothes and accessories on before you buy, powered by Pollinations.",
+  "permissions": ["activeTab", "contextMenus"],
+  "action": {
+    "default_title": "Open Polli Try-On",
+    "default_popup": "index.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
