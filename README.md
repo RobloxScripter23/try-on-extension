@@ -12,7 +12,7 @@ https://robloxscripter23.github.io/try-on-extension/
 ## Features
 - **Hover button & Context Menu**: Hover over any product photo to click **Try On**, or right-click any image → **Try on with Polli Try-On**.
 - **Local photo upload**: Upload your own selfie directly to `media.pollinations.ai` using your signed-in key — no external image hosts needed.
-- **Quest-credit default model**: Defaults to `black-forest-labs/flux.1-kontext-pro` (`paid_only: false`). Also includes `black-forest-labs/flux.2-flex` and `microsoft/mai-image-2.7-flash` (quest credit), plus optional `google/gemini-2.5-flash-image` (paid credit).
+- **Quest-credit default model**: Defaults to `microsoft/mai-image-2.7-flash` (`paid_only: false`, up to 5 reference images). Also includes `black-forest-labs/flux.2-flex` (quest credit, up to 10 reference images), plus optional `google/gemini-2.5-flash-image` (paid credit).
 - **Pollinations Pay (`<polli-connect>`)**: Users sign in and pay from their own balance.
 
 ## Install as Browser Extension

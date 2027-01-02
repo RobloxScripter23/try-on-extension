@@ -1,15 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Polli Try-On — Virtual Fitting Room",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Right-click or hover any product photo to try it on before you buy, powered by Pollinations.",
   "permissions": ["contextMenus"],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Open Polli Try-On",
-    "default_popup": "index.html"
+    "default_title": "Open Polli Try-On"
   },
   "content_scripts": [
     {
